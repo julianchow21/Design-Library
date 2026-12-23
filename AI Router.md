@@ -105,7 +105,7 @@ idea one level down.
   backend that holds the key server-side instead of trusting the browser.
 - Placeholders only, anywhere near this pattern, in this file, in the demo,
   or in a real project's own README, never a real-looking key. Example
-  shape only: `sk-REPLACE_WITH_YOUR_OWN_KEY`.
+  shape only: `sk-<your-own-key>`.
 
 ## 5. Retry and cooldown
 
