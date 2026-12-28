@@ -83,7 +83,7 @@ button{font-family:inherit}
     <span class="logo-name">Design Library</span>
   </div>
   <div class="spacer"></div>
-  <span class="ver">v1.17 (18 Oct)</span>
+  <span class="ver">v1.18 (28 Dec)</span>
   <button class="icon-btn" id="theme-btn" title="Toggle theme" onclick="toggleTheme()">◐</button>
 </header>
 
@@ -8654,11 +8654,14 @@ button.tf-toggle{border:none;background:none;padding:0;cursor:pointer}
      clean rebuilds on house tokens, synthetic demo copy only.
      ========================================================================== -->
 
-<template class="pattern" data-title="Hero Composer" data-category="Components" data-source="Odysseus Home v1.0.50, static/home.css and static/js/home.js" data-note="Large composer for a home screen. A two-row message box on a raised card with one toolbar under it. Left of the toolbar sit an attach button, a scope chip (which projects a message can draw on) and a route chip (where the answer is computed). The route chip reads Local with a filled lock, Cloud with an outlined cloud, or Choose a model with no icon, so the words and the icon shape carry the meaning and the green and blue tints only add to it. Right of the toolbar sit an Ask, Agent, Research switch (aria-pressed, exactly one on) that swaps the placeholder per mode and never touches typed text, then the send button, the only accent fill in the card. A row of key caps sits underneath and hides on touch screens. Chips cut long labels with an ellipsis, the toolbar wraps on narrow widths, and every control reaches 44px high under 600px wide. The mode switch is the only scripted part. The strip under the hints is demo only, it shows the chip states side by side. Synthetic copy throughout.">
+<template class="pattern" data-title="Hero Composer" data-category="Components" data-source="Odysseus Home v1.0.50, static/home.css and static/js/home.js. Home bar variant: Journal v10.57, index.html (renderCaptureWidget, switchHomeComposeMode, .home-composer CSS) and lib/journal-navigation-ui.js (createInlineSearch)" data-note="Large composer for a home screen, in two variants that share one card style. Copy the one you need. Home bar: a Record, Ask and Search switch with a separate draft for each mode, and the text sits at the same height in all three. Search results hang in a panel under the bar, grouped, with matches marked, and the bar never moves. Ask, Save and New page rows follow the results. The field is a combobox with aria-activedescendant: Up, Down, Home and End choose, Enter opens, Tab asks, Escape clears. Enter waits while an IME is composing, and never saves or creates unless that row was chosen with an arrow key or a click. It never takes focus on load. Leave the page room to overflow, a clipping parent will cut the panel. In a real app you may let Cmd or Ctrl and F go to this bar while it is on screen, this demo does not bind it. Assistant composer: a two-row message box with attach, a scope chip and a route chip on the left, then an Ask, Agent, Research switch that swaps the placeholder and keeps one shared draft, then send. The route chip reads Local with a filled lock, Cloud with an outlined cloud, or Choose a model with no icon, so words and shape carry the meaning. Key caps hide on touch screens, and controls reach 44px under 600px wide. The chip state strip is demo only. Synthetic copy and data throughout, nothing is saved after a reload.">
 <style>
 /* Hero Composer, class prefix hrc-. Tokens only. Icons are plain strokes at the Icon System tiers, 16 for buttons, 14 for chips, 12 for carets. */
 /* Gallery only: give this card the full row so the toolbar shows at a real width. Delete this one rule when you copy the pattern. */
 .card:has(.hrc-wrap){grid-column:1/-1}
+/* Gallery only too: the results panel hangs outside the card, so the card must not clip it. */
+.card:has(.hrc-wrap){overflow:visible}
+.card:has(.hrc-wrap) .card-demo{overflow:visible;border-radius:var(--radius-lg) var(--radius-lg) 0 0}
 .hrc-wrap{width:100%;max-width:760px;display:flex;flex-direction:column;gap:10px;text-align:left}
 .hrc-ico{display:block;flex:none}
 .hrc-card{box-sizing:border-box;padding:16px 14px 12px 16px;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-lg);box-shadow:var(--shadow-1)}
@@ -8705,21 +8708,73 @@ button.tf-toggle{border:none;background:none;padding:0;cursor:pointer}
 /* Phones. The mode switch and send take their own full row under the chips. On a very narrow card send wraps to its own row instead of being squeezed. */
 @media (max-width:600px){
   .hrc-card{padding:14px 12px 12px 14px}
-  .hrc-right{width:100%;flex-wrap:wrap;align-items:stretch}
-  .hrc-mode{flex:1 1 auto}
-  .hrc-seg{flex:1 1 0}
-  .hrc-send{flex:none;height:auto;min-height:52px;margin-left:auto}
+  .hrc-assistant .hrc-right{width:100%;flex-wrap:wrap;align-items:stretch}
+  .hrc-assistant .hrc-mode{flex:1 1 auto}
+  .hrc-assistant .hrc-seg{flex:1 1 0}
+  .hrc-assistant .hrc-send{flex:none;height:auto;min-height:52px;margin-left:auto}
 }
 @media (max-width:360px){
   .hrc-seg{padding:0 10px}
 }
 /* The box grows to fit its placeholder where field-sizing exists. Elsewhere it stays at two rows, so on phones leave room for a placeholder that wraps to three lines, or four on the narrowest cards. */
 @supports not (field-sizing:content){
-  @media (max-width:600px){.hrc-input{min-height:calc(4.5em + 4px)}}
-  @media (max-width:360px){.hrc-input{min-height:calc(6em + 4px)}}
+  @media (max-width:600px){.hrc-assistant .hrc-input{min-height:calc(4.5em + 4px)}}
+  @media (max-width:360px){.hrc-assistant .hrc-input{min-height:calc(6em + 4px)}}
 }
+/* Variants. */
+.hrc-wrap{gap:28px}
+.hrc-variant{display:flex;flex-direction:column;gap:10px;min-width:0}
+.hrc-variant-label{margin:0;padding:0 6px;font-size:11px;font-weight:640;letter-spacing:.4px;text-transform:uppercase;color:var(--text2)}
+/* Home bar. The search field is one line, as tall as the two-row box. A single-line input centres its text, so the second line's room is padding and the first line sits where the textarea's does. */
+.hrc-input[hidden]{display:none}
+.hrc-search{height:calc(3em + 4px);padding-bottom:calc(1.5em + 2px);text-overflow:ellipsis;field-sizing:fixed}
+.hrc-send:disabled{opacity:.45;cursor:not-allowed;filter:none;transform:none}
+.hrc-barwrap{position:relative;min-width:0}
+.hrc-panel{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 8px);box-sizing:border-box;max-height:min(480px,60vh);padding:6px;overflow-y:auto;overscroll-behavior:contain;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-lg);box-shadow:var(--shadow-2);font-size:14px}
+.hrc-panel[hidden]{display:none}
+.hrc-group-label{padding:8px 10px 4px;font-size:11px;font-weight:640;letter-spacing:.4px;text-transform:uppercase;color:var(--text2)}
+.hrc-none{margin:0;padding:8px 10px;color:var(--text2);overflow-wrap:anywhere}
+.hrc-opt{display:flex;align-items:center;gap:10px;min-width:0;min-height:36px;padding:6px 10px;border-radius:var(--radius);color:var(--text);cursor:pointer}
+.hrc-opt[aria-selected="true"]{background:var(--bg4);box-shadow:inset 3px 0 0 var(--accent)}
+.hrc-opt-text{flex:1;min-width:0}
+.hrc-opt-title,.hrc-opt-sub{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hrc-opt-sub{font-size:12px;color:var(--text2)}
+.hrc-opt-kbd{flex:none;padding:1px 6px;border:1px solid var(--border2);border-radius:calc(var(--radius) - 4px);font-size:11px;color:var(--text2)}
+.hrc-match{border-radius:3px;background:var(--accent-soft);color:var(--text);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.hrc-status{margin:0;min-height:1.5em;padding:0 6px;font-size:12px;color:var(--text2);overflow-wrap:anywhere}
+.hrc-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (pointer:coarse){.hrc-opt{min-height:44px}.hrc-opt-kbd{display:none}}
 </style>
 <div class="hrc-wrap">
+  <div class="hrc-variant hrc-home">
+    <p class="hrc-variant-label">Home bar: Record, Ask, Search</p>
+    <div class="hrc-barwrap">
+      <div class="hrc-card">
+        <textarea class="hrc-input hrc-note" rows="2" autocomplete="off" aria-label="Record a thought" placeholder="Record a thought"></textarea>
+        <input type="text" class="hrc-input hrc-search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-label="Search your notes" placeholder="Search your notes" hidden>
+        <div class="hrc-bar">
+          <div class="hrc-left">
+            <div class="hrc-mode" role="group" aria-label="Mode">
+              <button type="button" class="hrc-seg" data-mode="record" aria-pressed="true">Record</button>
+              <button type="button" class="hrc-seg" data-mode="ask" aria-pressed="false">Ask</button>
+              <button type="button" class="hrc-seg" data-mode="search" aria-pressed="false">Search</button>
+            </div>
+          </div>
+          <div class="hrc-right">
+            <button type="button" class="hrc-send" aria-label="Save" disabled>
+              <svg class="hrc-ico hrc-send-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 18.5V6"/><path d="m6.5 11.5 5.5-5.5 5.5 5.5"/></svg>
+              <svg class="hrc-ico hrc-send-find" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="hrc-panel" hidden></div>
+    </div>
+    <p class="hrc-status" role="status"></p>
+    <span class="hrc-sr" role="status"></span>
+  </div>
+  <div class="hrc-variant hrc-assistant">
+  <p class="hrc-variant-label">Assistant composer: Ask, Agent, Research</p>
   <div class="hrc-card">
     <textarea class="hrc-input" rows="2" autocomplete="off" aria-label="Message the assistant" placeholder="Ask anything, or search across every project&hellip;"></textarea>
     <div class="hrc-bar">
@@ -8778,33 +8833,369 @@ button.tf-toggle{border:none;background:none;padding:0;cursor:pointer}
       <svg class="hrc-ico hrc-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
     </button>
   </div>
+  </div>
 </div>
 <script>
 (function(){
-  // The mode switch is the only scripted part. No timers, observers or document
-  // listeners, so there is nothing to tear down when the card leaves the DOM.
-  // Colour comes from CSS variables only, so the theme toggle recolours it live.
+  // Colour comes from CSS variables only, so the theme toggle recolours both variants live. No timers.
+  // The Home bar adds document listeners only while its panel is open, and drops them when it closes or leaves the page.
   var script = document.currentScript;
   var wrap = script && script.previousElementSibling;
   if (!wrap || !wrap.classList.contains('hrc-wrap')){
     wrap = script && script.parentElement ? script.parentElement.querySelector('.hrc-wrap') : null;
   }
   if (!wrap || wrap.getAttribute('data-hrc-ready')) return;
-  var input = wrap.querySelector('.hrc-input');
-  var segs = wrap.querySelectorAll('.hrc-seg');
-  if (!input || !segs.length) return;
   wrap.setAttribute('data-hrc-ready', '1');
+  var each = function(list, fn){ Array.prototype.forEach.call(list, fn); };
+  wireAssistant(wrap.querySelector('.hrc-assistant'));
+  wireHome(wrap.querySelector('.hrc-home'));
 
-  Array.prototype.forEach.call(segs, function(seg){
-    seg.addEventListener('click', function(){
-      if (!wrap.isConnected) return;
-      Array.prototype.forEach.call(segs, function(other){
-        other.setAttribute('aria-pressed', other === seg ? 'true' : 'false');
+  // Assistant composer: the mode switch is its only scripted part.
+  function wireAssistant(root){
+    if (!root) return;
+    var input = root.querySelector('.hrc-input');
+    var segs = root.querySelectorAll('.hrc-seg');
+    if (!input || !segs.length) return;
+    each(segs, function(seg){
+      seg.addEventListener('click', function(){
+        each(segs, function(other){ other.setAttribute('aria-pressed', other === seg ? 'true' : 'false'); });
+        // Only the hint changes. Whatever the person has typed stays in the box.
+        input.setAttribute('placeholder', seg.getAttribute('data-placeholder') || '');
       });
-      // Only the hint changes. Whatever the person has typed stays in the box.
-      input.setAttribute('placeholder', seg.getAttribute('data-placeholder') || '');
     });
-  });
+  }
+
+  // Home bar.
+  function wireHome(root){
+    if (!root) return;
+    var note = root.querySelector('.hrc-note');
+    var field = root.querySelector('.hrc-search');
+    var panel = root.querySelector('.hrc-panel');
+    var send = root.querySelector('.hrc-send');
+    var status = root.querySelector('.hrc-status');
+    var count = root.querySelector('.hrc-sr');
+    var segs = root.querySelectorAll('.hrc-seg');
+    var seq = window.__hrcSeq = (window.__hrcSeq || 0) + 1;
+    var listId = 'hrc-list-' + seq;
+    var words = { record: 'Record a thought', ask: 'Ask a question' };
+    var drafts = { record: '', ask: '' }; // Search keeps its own draft in its own field
+    var mode = 'record', open = false, watcher = null;
+    var rows = [], selected = -1, selectedKey = '', explicitKey = '';
+    // Sample data. Swap for your own source.
+    var items = [
+      { group: 'Pages', title: 'Kitchen renovation plan', text: 'Quotes, tile samples and the plumber visit' },
+      { group: 'Pages', title: 'Weekly review', text: 'What moved, what stalled and what is next' },
+      { group: 'Pages', title: 'Trip checklist for a long weekend away with far too many things to remember', text: 'Passport, charger, rain jacket and the kitchen timer' },
+      { group: 'Notes', title: 'Call the plumber about the kitchen tap', text: 'Ask for a morning slot' },
+      { group: 'Notes', title: 'Ideas for the team lunch', text: 'Noodles, or a picnic if it stays dry' },
+      { group: 'Notes', title: 'Book recommendations from Sam', text: 'Start with the short one' }
+    ];
+
+    function say(text){ status.textContent = text; }
+    function live(){ return mode === 'search' ? field : note; }
+    function syncSend(){
+      send.disabled = !live().value.trim();
+      send.setAttribute('aria-label', mode === 'search' ? 'Search' : mode === 'ask' ? 'Ask' : 'Save');
+      send.querySelector('.hrc-send-arrow').style.display = mode === 'search' ? 'none' : '';
+      send.querySelector('.hrc-send-find').style.display = mode === 'search' ? '' : 'none';
+    }
+    // Only for browsers without field-sizing, which cannot grow the box by themselves.
+    function grow(){
+      if (note.hidden || (window.CSS && CSS.supports && CSS.supports('field-sizing', 'content'))) return;
+      note.style.height = 'auto';
+      note.style.height = Math.min(note.scrollHeight, 240) + 'px';
+    }
+    function setMode(next, focusField){
+      if (next === mode) return;
+      if (mode !== 'search') drafts[mode] = note.value;
+      close();
+      mode = next;
+      note.hidden = mode === 'search';
+      field.hidden = mode !== 'search';
+      if (mode !== 'search'){
+        note.value = drafts[mode];
+        note.placeholder = words[mode];
+        note.setAttribute('aria-label', words[mode]);
+      }
+      each(segs, function(seg){ seg.setAttribute('aria-pressed', seg.getAttribute('data-mode') === mode ? 'true' : 'false'); });
+      say('');
+      syncSend();
+      grow();
+      if (focusField) live().focus();
+    }
+
+    // Typed text only ever goes in as text nodes.
+    function marked(text, query){
+      var out = document.createDocumentFragment();
+      var pattern = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'giu');
+      var last = 0, hit;
+      while ((hit = pattern.exec(text))){
+        out.appendChild(document.createTextNode(text.slice(last, hit.index)));
+        var mark = document.createElement('mark');
+        mark.className = 'hrc-match';
+        mark.textContent = hit[0];
+        out.appendChild(mark);
+        last = hit.index + hit[0].length;
+      }
+      out.appendChild(document.createTextNode(text.slice(last)));
+      return out;
+    }
+    function el(tag, className, text){
+      var node = document.createElement(tag);
+      node.className = className;
+      if (text != null) node.textContent = text;
+      return node;
+    }
+    function matches(query){
+      var q = query.toLowerCase();
+      return items.filter(function(item){ return (item.title + ' ' + (item.text || '')).toLowerCase().indexOf(q) >= 0; });
+    }
+
+    function paint(){
+      var query = field.value.trim();
+      var found = matches(query);
+      var list = el('div', 'hrc-list');
+      list.id = listId;
+      list.setAttribute('role', 'listbox');
+      list.setAttribute('aria-label', 'Search results');
+      rows = [];
+      function group(name, entries){
+        if (!entries.length) return;
+        var box = el('div', 'hrc-group');
+        var label = el('div', 'hrc-group-label', name);
+        label.id = listId + '-' + name.toLowerCase();
+        box.setAttribute('role', 'group');
+        box.setAttribute('aria-labelledby', label.id);
+        box.appendChild(label);
+        entries.forEach(function(row){
+          var option = el('div', 'hrc-opt');
+          option.id = listId + '-' + rows.length;
+          option.setAttribute('role', 'option');
+          option.setAttribute('data-index', rows.length);
+          var text = el('span', 'hrc-opt-text');
+          var title = el('span', 'hrc-opt-title');
+          if (row.kind === 'item'){
+            title.appendChild(marked(row.item.title, query));
+            text.appendChild(title);
+            if (row.item.text){
+              var sub = el('span', 'hrc-opt-sub');
+              sub.appendChild(marked(row.item.text, query));
+              text.appendChild(sub);
+            }
+            option.title = row.item.title;
+          } else {
+            title.textContent = row.label;
+            text.appendChild(title);
+            option.title = row.label;
+          }
+          option.appendChild(text);
+          if (row.kind === 'ask') option.appendChild(el('span', 'hrc-opt-kbd', 'Tab'));
+          box.appendChild(option);
+          rows.push(row);
+        });
+        list.appendChild(box);
+      }
+      ['Pages', 'Notes'].forEach(function(name){
+        group(name, found.filter(function(item){ return item.group === name; }).slice(0, 4).map(function(item){
+          return { kind: 'item', key: 'item:' + items.indexOf(item), item: item };
+        }));
+      });
+      var shown = rows.length;
+      group('Actions', [
+        { kind: 'ask', key: 'do:ask', label: 'Ask about \u201c' + query + '\u201d' },
+        { kind: 'save', key: 'do:save', label: 'Save \u201c' + query + '\u201d' },
+        { kind: 'create', key: 'do:create', label: 'New page \u201c' + query + '\u201d' }
+      ]);
+
+      var keep = panel.scrollTop;
+      panel.textContent = '';
+      if (!shown) panel.appendChild(el('p', 'hrc-none', 'No matches for \u201c' + query + '\u201d'));
+      panel.appendChild(list);
+      panel.hidden = false;
+      panel.scrollTop = keep;
+      // The selection follows its row. With nothing chosen it rests on the first result, never on an action row.
+      var at = -1;
+      rows.forEach(function(row, i){ if (row.key === selectedKey) at = i; });
+      if (at < 0){ at = shown ? 0 : -1; explicitKey = ''; }
+      select(at);
+      count.textContent = shown ? shown + (shown === 1 ? ' result' : ' results') : 'No matches';
+    }
+    function select(index){
+      selected = index;
+      selectedKey = index >= 0 ? rows[index].key : '';
+      var current = null;
+      each(panel.querySelectorAll('.hrc-opt'), function(option, i){
+        option.setAttribute('aria-selected', i === index ? 'true' : 'false');
+        if (i === index) current = option;
+      });
+      if (current) field.setAttribute('aria-activedescendant', current.id);
+      else field.removeAttribute('aria-activedescendant');
+    }
+    function reveal(){
+      var current = panel.querySelector('[aria-selected="true"]');
+      if (!current) return;
+      var box = panel.getBoundingClientRect(), at = current.getBoundingClientRect();
+      if (at.top < box.top) panel.scrollTop -= box.top - at.top + 4;
+      else if (at.bottom > box.bottom) panel.scrollTop += at.bottom - box.bottom + 4;
+    }
+    // The panel ends inside the window where it can, and scrolls inside itself.
+    function size(){
+      if (!open) return;
+      var room = window.innerHeight - panel.getBoundingClientRect().top - 12;
+      panel.style.maxHeight = Math.round(Math.max(220, Math.min(480, room))) + 'px';
+    }
+    function outside(event){
+      if (!root.isConnected || !root.querySelector('.hrc-barwrap').contains(event.target)) close();
+    }
+    function show(){
+      if (mode !== 'search' || !field.value.trim()){ close(); return; }
+      var fresh = !open;
+      open = true;
+      paint();
+      field.setAttribute('aria-controls', listId);
+      field.setAttribute('aria-expanded', 'true');
+      if (!fresh) return;
+      document.addEventListener('pointerdown', outside, true);
+      document.addEventListener('focusin', outside, true);
+      window.addEventListener('resize', size);
+      watcher = new MutationObserver(function(){ if (!root.isConnected) close(); });
+      watcher.observe(document.documentElement, { childList: true, subtree: true });
+      size();
+    }
+    function close(){
+      if (!open) return;
+      open = false;
+      rows = [];
+      selected = -1;
+      selectedKey = explicitKey = '';
+      panel.hidden = true;
+      panel.textContent = '';
+      count.textContent = '';
+      field.setAttribute('aria-expanded', 'false');
+      field.removeAttribute('aria-activedescendant');
+      field.removeAttribute('aria-controls');
+      document.removeEventListener('pointerdown', outside, true);
+      document.removeEventListener('focusin', outside, true);
+      window.removeEventListener('resize', size);
+      watcher.disconnect();
+      watcher = null;
+    }
+    function clearSearch(){
+      close();
+      field.value = '';
+      syncSend();
+    }
+    function keep(group, title, text){
+      items.unshift({ group: group, title: title, text: text });
+    }
+    // deliberate: the row itself was clicked. Otherwise Save and New page need an arrow key first.
+    function activate(index, deliberate){
+      var row = open ? rows[index] : null;
+      if (!row){ say('Nothing is chosen. Use the arrow keys to choose a row.'); return; }
+      var query = field.value.trim();
+      if (row.kind === 'item'){ say('Opened \u201c' + row.item.title + '\u201d (demo).'); close(); return; }
+      if ((row.kind === 'save' || row.kind === 'create') && !deliberate && row.key !== explicitKey){
+        say('Choose this row with an arrow key or a click first.');
+        return;
+      }
+      clearSearch();
+      if (row.kind === 'ask') say('Asked \u201c' + query + '\u201d (demo).');
+      else if (row.kind === 'save'){ keep('Notes', query, 'Saved from the bar'); say('Saved \u201c' + query + '\u201d to Notes (demo).'); }
+      else { keep('Pages', query, 'Empty page'); say('Created the page \u201c' + query + '\u201d (demo).'); }
+    }
+    function submitNote(){
+      var text = note.value.trim();
+      if (!text) return;
+      if (mode === 'record') keep('Notes', text, 'Recorded from the bar');
+      say(mode === 'record' ? 'Saved \u201c' + text + '\u201d to Notes (demo).' : 'Asked \u201c' + text + '\u201d (demo).');
+      note.value = drafts[mode] = '';
+      syncSend();
+      grow();
+    }
+
+    note.addEventListener('input', function(){ say(''); syncSend(); grow(); });
+    note.addEventListener('keydown', function(event){
+      // Enter that belongs to an IME composition is never a submit. Shift and Enter is a new line.
+      if (event.key !== 'Enter' || event.shiftKey || event.isComposing || event.keyCode === 229) return;
+      event.preventDefault();
+      if (!event.repeat) submitNote();
+    });
+    field.addEventListener('input', function(){ selectedKey = explicitKey = ''; say(''); syncSend(); show(); });
+    field.addEventListener('focus', show);
+    field.addEventListener('click', show);
+    field.addEventListener('keydown', function(event){
+      var key = event.key;
+      if (event.isComposing || event.keyCode === 229){
+        if (key === 'Enter') event.preventDefault();
+        return;
+      }
+      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+      if (key === 'Escape'){
+        event.preventDefault();
+        event.stopPropagation(); // one Escape does one thing
+        if (event.repeat) return;
+        if (field.value){ clearSearch(); say(''); } else field.blur();
+        return;
+      }
+      if (key === 'Enter'){
+        event.preventDefault();
+        if (event.repeat) return;
+        if (!open) show(); else activate(selected, false);
+        return;
+      }
+      if (!open){
+        if ((key === 'ArrowDown' || key === 'ArrowUp') && field.value.trim()){ event.preventDefault(); show(); }
+        return;
+      }
+      if (key === 'Tab'){
+        event.preventDefault();
+        rows.forEach(function(row, i){ if (row.kind === 'ask') activate(i, false); });
+        return;
+      }
+      var last = rows.length - 1;
+      var to = key === 'Home' ? 0 : key === 'End' ? last
+        : key === 'ArrowDown' ? (selected < 0 || selected === last ? 0 : selected + 1)
+        : key === 'ArrowUp' ? (selected <= 0 ? last : selected - 1) : null;
+      if (to === null) return;
+      event.preventDefault();
+      select(to);
+      explicitKey = selectedKey;
+      say('');
+      reveal();
+    });
+    function rowOf(event){
+      var option = event.target.closest ? event.target.closest('.hrc-opt') : null;
+      return option ? Number(option.getAttribute('data-index')) : -1;
+    }
+    // A press on a row keeps the caret in the field. The panel itself is left alone for its scrollbar.
+    panel.addEventListener('mousedown', function(event){ if (event.target !== panel) event.preventDefault(); });
+    var pointer = '';
+    panel.addEventListener('mousemove', function(event){
+      var point = event.clientX + ',' + event.clientY;
+      if (point === pointer) return;
+      pointer = point;
+      var index = rowOf(event);
+      if (index < 0 || index === selected) return;
+      explicitKey = ''; // pointing at a row is not choosing it for the Enter key
+      select(index);
+    });
+    panel.addEventListener('click', function(event){
+      var index = rowOf(event);
+      if (index < 0) return;
+      select(index);
+      activate(index, true);
+    });
+    send.addEventListener('click', function(){
+      if (mode !== 'search'){ submitNote(); return; }
+      if (open) activate(selected, false);
+      else { field.focus(); show(); }
+    });
+    // Only a pointer click moves the caret into the field, a keyboard user stays on the switch.
+    each(segs, function(seg){
+      seg.addEventListener('click', function(event){ setMode(seg.getAttribute('data-mode'), event.detail > 0); });
+    });
+    syncSend();
+  }
 })();
 </script>
 </template>
@@ -10525,6 +10916,618 @@ button.tf-toggle{border:none;background:none;padding:0;cursor:pointer}
     render(current);
   }
   Array.prototype.forEach.call(items, wire);
+})();
+</script>
+</template>
+
+<!-- ============================================================================
+     FROM JOURNAL v10.57, Components. Star Field and Hover Details, clean
+     rebuilds on house tokens, synthetic demo copy only.
+     ========================================================================== -->
+
+<template class="pattern" data-title="Star Field" data-category="Components" data-source="Journal v10.57, index.html (createHomeStars, syncHomeStars, .home-stars CSS)" data-note="Quiet moving background for a home or landing screen, drawn on a 2D canvas with no library. Use it behind a greeting or one main control, not behind dense text or data. Three depths, dots of 1.15, 1.6 and 2.05 CSS px, one dot per 5200 square CSS px with a cap of 1600, about 30 frames a second, device pixel ratio capped at 2, slow drift, twinkle and a slight lean toward the mouse. One loop only. It pauses when the tab is hidden, when the panel is off screen, while anything scrolls or a finger is down, and carries on from the same positions. Reduced motion gives one still frame, and a change to that setting applies at once. Without canvas the panel stays plain. A full page version should also be hidden while a phone scrolls, because a large canvas layer can slow the swipe. The switch here is not saved, a real app should remember it on each device. All observers and window listeners are removed once the panel leaves the page.">
+<style>
+/* Star Field, class prefix stf-. Tokens only. */
+/* Gallery only: give this card the full row. Delete this one rule when you copy the pattern. */
+.card:has(.stf-wrap){grid-column:1/-1}
+.stf-wrap{width:100%;max-width:760px}
+.stf-panel{position:relative;isolation:isolate;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-width:0;min-height:240px;padding:32px 20px;overflow:hidden;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);color:var(--text);text-align:center}
+.stf-canvas{position:absolute;top:0;left:0;z-index:-1;display:block;width:100%;height:100%;pointer-events:none}
+.stf-date{margin:0;font-size:13px;color:var(--text2)}
+.stf-greet{max-width:100%;margin:0;font-size:clamp(24px,4vw,36px);font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.stf-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;font-size:13px;color:var(--text2)}
+.stf-switch{display:inline-flex;align-items:center;gap:6px;min-width:68px;min-height:32px;margin:0;padding:0 14px;justify-content:center;background:var(--bg3);border:1px solid var(--border2);border-radius:999px;color:var(--text2);font:inherit;cursor:pointer;transition:background var(--dur) ease-out,color var(--dur) ease-out}
+.stf-switch:hover{background:var(--bg4);color:var(--text)}
+.stf-switch[aria-checked="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--text)}
+.stf-switch:disabled{opacity:.5;cursor:not-allowed}
+.stf-switch:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+@media (pointer:coarse){.stf-switch{min-height:44px}}
+@media print{.stf-canvas{display:none}}
+</style>
+<div class="stf-wrap">
+  <div class="stf-panel">
+    <canvas class="stf-canvas" aria-hidden="true"></canvas>
+    <p class="stf-date">Monday 6 January</p>
+    <p class="stf-greet">Good evening, Alex</p>
+    <div class="stf-row">
+      <span class="stf-label">Moving background</span>
+      <button type="button" class="stf-switch" role="switch" aria-checked="true" aria-label="Moving background"><span class="stf-mark" aria-hidden="true">&#10003;</span><span class="stf-state">On</span></button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var script = document.currentScript;
+  var wrap = script && script.previousElementSibling;
+  if (!wrap || !wrap.classList.contains('stf-wrap')){
+    wrap = script && script.parentElement ? script.parentElement.querySelector('.stf-wrap') : null;
+  }
+  if (!wrap || wrap.getAttribute('data-stf-ready')) return;
+  wrap.setAttribute('data-stf-ready', '1');
+  var panel = wrap.querySelector('.stf-panel');
+  var canvas = wrap.querySelector('.stf-canvas');
+  var button = wrap.querySelector('.stf-switch');
+  var ctx = null;
+  try { ctx = canvas.getContext('2d'); } catch (e){ ctx = null; }
+  if (!ctx){ // the panel is simply plain
+    canvas.style.display = 'none';
+    button.disabled = true;
+    paintSwitch(false);
+    wrap.querySelector('.stf-label').textContent = 'Moving background is not available here';
+    return;
+  }
+
+  var FRAME_MS = 32, MAX = 1600, AREA = 5200, REST_MS = 200;
+  // Where each dot starts, fixed for the life of the canvas, so a resize does not reshuffle the sky.
+  var seeds = new Float32Array(MAX * 2);
+  for (var n = 0; n < MAX; n++){
+    seeds[n * 2] = Math.abs(Math.sin(n * 127.1 + 11.7) * 43758.5) % 1;
+    seeds[n * 2 + 1] = Math.abs(Math.sin(n * 311.7 + 4.3) * 24634.6) % 1;
+  }
+  var motion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var width = 0, height = 0, count = 0, colour = '', base = 0.2;
+  var frame = 0, last = 0, seconds = 0, mouse = 0, lean = 0;
+  var enabled = true, touching = false, resting = 0, onScreen = true, gone = false;
+  var themeWatch, goneWatch, sizeWatch = null, viewWatch = null;
+
+  function paintSwitch(on){
+    button.setAttribute('aria-checked', on ? 'true' : 'false');
+    button.querySelector('.stf-mark').textContent = on ? '\u2713' : '\u2715';
+    button.querySelector('.stf-state').textContent = on ? 'On' : 'Off';
+  }
+  function still(){ return !!(motion && motion.matches); }
+  function readTheme(){
+    var root = document.documentElement;
+    base = root.classList.contains('light') ? 0.14 : 0.2;
+    colour = getComputedStyle(root).getPropertyValue('--text').trim();
+  }
+  function draw(){
+    ctx.clearRect(0, 0, width, height);
+    if (!enabled) return;
+    ctx.fillStyle = colour;
+    var frozen = still();
+    var s = frozen ? 0 : seconds;
+    for (var i = 0; i < count; i++){
+      var a = seeds[i * 2], b = seeds[i * 2 + 1], depth = 1 + (i % 3);
+      var x = ((a * width + s * depth * 0.9 + (frozen ? 0 : lean) * depth * 5) % width + width) % width;
+      var y = ((b * height - s * depth * 1.6) % height + height) % height;
+      ctx.globalAlpha = base * depth * (frozen ? 0.7 : 0.55 + 0.45 * Math.sin(s * (0.5 + a) + i));
+      var size = 0.7 + depth * 0.45;
+      ctx.fillRect(x, y, size, size);
+    }
+  }
+  function tick(now){
+    if (!panel.isConnected){ destroy(); return; }
+    frame = requestAnimationFrame(tick);
+    if (now - last < FRAME_MS) return;
+    if (last) seconds += Math.min(now - last, 100) / 1000; // a long gap never jumps the dots
+    last = now;
+    lean += (mouse - lean) * 0.06;
+    draw();
+  }
+  function onPointer(event){
+    if (event.pointerType === 'mouse') mouse = event.clientX / window.innerWidth - 0.5;
+  }
+  function stop(){
+    if (!frame) return;
+    cancelAnimationFrame(frame);
+    frame = 0;
+    last = 0;
+    window.removeEventListener('pointermove', onPointer);
+  }
+  // The one place that decides whether the loop runs. data-stf-state says which way it went.
+  function update(){
+    if (gone) return;
+    var state = !enabled ? 'off' : still() ? 'still' : (document.hidden || !onScreen || touching || resting) ? 'paused' : 'running';
+    wrap.setAttribute('data-stf-state', state);
+    if (document.hidden) touching = false; // a touch cut off by leaving the tab never ends
+    if (state !== 'running'){
+      stop();
+      if (state !== 'paused') draw();
+      return;
+    }
+    if (frame) return; // one loop only
+    window.addEventListener('pointermove', onPointer, { passive: true });
+    frame = requestAnimationFrame(tick);
+  }
+  // Scrolling comes first. Stopping keeps the last frame and the drawn time.
+  function rest(){
+    if (gone) return;
+    if (!panel.isConnected){ destroy(); return; }
+    clearTimeout(resting);
+    resting = setTimeout(function(){ resting = 0; update(); }, REST_MS);
+    update();
+  }
+  function onTouchStart(event){
+    touching = true;
+    update();
+    // the element under the finger hears the lift even if the page is redrawn around it
+    event.target.addEventListener('touchend', onTouchEnd, { passive: true });
+    event.target.addEventListener('touchcancel', onTouchEnd, { passive: true });
+  }
+  function onTouchEnd(event){
+    if (event.touches.length) return;
+    event.currentTarget.removeEventListener('touchend', onTouchEnd);
+    event.currentTarget.removeEventListener('touchcancel', onTouchEnd);
+    touching = false;
+    rest();
+  }
+  function resize(){
+    if (!panel.isConnected){ destroy(); return; }
+    var ratio = Math.min(window.devicePixelRatio || 1, 2);
+    width = panel.clientWidth;
+    height = panel.clientHeight;
+    count = width > 0 && height > 0 ? Math.min(MAX, Math.round(width * height / AREA)) : 0;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    draw();
+  }
+  function destroy(){
+    if (gone) return;
+    stop();
+    gone = true;
+    clearTimeout(resting);
+    themeWatch.disconnect();
+    goneWatch.disconnect();
+    if (sizeWatch) sizeWatch.disconnect(); else window.removeEventListener('resize', resize);
+    if (viewWatch) viewWatch.disconnect();
+    document.removeEventListener('visibilitychange', update);
+    window.removeEventListener('pagehide', stop);
+    window.removeEventListener('pageshow', update);
+    if (motion && motion.removeEventListener) motion.removeEventListener('change', update);
+    window.removeEventListener('scroll', rest, { capture: true });
+    window.removeEventListener('touchstart', onTouchStart, { capture: true });
+  }
+
+  button.addEventListener('click', function(){
+    enabled = !enabled;
+    paintSwitch(enabled);
+    update();
+  });
+  themeWatch = new MutationObserver(function(){ readTheme(); draw(); });
+  themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
+  goneWatch = new MutationObserver(function(){ if (!panel.isConnected) destroy(); });
+  goneWatch.observe(document.documentElement, { childList: true, subtree: true });
+  if (typeof ResizeObserver === 'function'){ sizeWatch = new ResizeObserver(resize); sizeWatch.observe(panel); }
+  else window.addEventListener('resize', resize);
+  if (typeof IntersectionObserver === 'function'){
+    viewWatch = new IntersectionObserver(function(entries){
+      onScreen = entries[entries.length - 1].isIntersecting;
+      update();
+    });
+    viewWatch.observe(panel);
+  }
+  document.addEventListener('visibilitychange', update);
+  window.addEventListener('pagehide', stop);
+  window.addEventListener('pageshow', update);
+  if (motion && motion.addEventListener) motion.addEventListener('change', update);
+  window.addEventListener('scroll', rest, { capture: true, passive: true }); // every scroller, not only the page
+  window.addEventListener('touchstart', onTouchStart, { capture: true, passive: true });
+
+  readTheme();
+  resize();
+  update();
+})();
+</script>
+</template>
+
+<template class="pattern" data-title="Hover Details" data-category="Components" data-source="Journal v10.57, index.html (createHomeProjectsUi, homeProjectInfoHtml, homeProjectDetailsHtml and their CSS)" data-note="A row of app or project cards where each name is the link and a small i button holds the detail, so the row stays calm. The details open on hover after 250ms or on keyboard focus, and a click or tap toggles them. The pointer can travel from the button into the popover, which closes 150ms after it leaves. One popover is open at a time. Escape closes the innermost layer first and returns focus, and a press outside closes. The popover flips and clamps to stay inside the window. A final Others card holds the smaller items in a dropdown with the same i buttons, a popover opened inside it does not close it. Up, Down, Home and End move between rows, Right reaches the i button and Left goes back. A missing or broken icon becomes the first letter. Long detail is cut at four lines, and no detail reads No updates yet. Ids are made per instance. Set the details as text, never as markup. Synthetic copy throughout.">
+<style>
+/* Hover Details, class prefix hvd-. Tokens only. */
+/* Gallery only: give this card the full row. Delete this one rule when you copy the pattern. */
+.card:has(.hvd-wrap){grid-column:1/-1}
+.hvd-wrap{width:100%;max-width:880px;container-type:inline-size;text-align:left}
+.hvd-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.hvd-card{position:relative;box-sizing:border-box;display:flex;align-items:center;gap:6px;min-width:0;padding:12px 8px 12px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-1)}
+.hvd-main,.hvd-others{display:flex;flex:1;align-items:center;gap:10px;min-width:0;color:var(--text);text-align:left;text-decoration:none}
+.hvd-main:hover{text-decoration:none}
+.hvd-others{margin:0;padding:0;border:0;background:transparent;font:inherit;cursor:pointer}
+/* The name or the Others button stretches over its whole card. The i button sits above it. */
+.hvd-card > .hvd-main::after,.hvd-others::after{content:'';position:absolute;inset:0;border-radius:inherit}
+.hvd-main:focus-visible,.hvd-others:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+@supports selector(:has(*)){
+  .hvd-card:has(> .hvd-main:hover),.hvd-card:has(> .hvd-others:hover){border-color:var(--border2);background:var(--bg4)}
+  .hvd-card > .hvd-main:focus-visible,.hvd-card > .hvd-others:focus-visible{outline:none}
+  .hvd-card:has(> .hvd-main:focus-visible),.hvd-card:has(> .hvd-others:focus-visible){outline:2px solid var(--accent2);outline-offset:2px}
+}
+.hvd-tile{flex:none;display:grid;place-items:center;width:36px;height:36px;overflow:hidden;border-radius:var(--radius);background:var(--bg4);color:var(--text);font-size:15px;font-weight:600}
+.hvd-tile img{display:block;width:100%;height:100%;object-fit:contain}
+.hvd-tone-blue{background:var(--blue-soft);color:var(--blue)}
+.hvd-tone-green{background:var(--green-soft);color:var(--green)}
+.hvd-tone-amber{background:var(--amber-soft);color:var(--amber)}
+.hvd-tone-accent{background:var(--accent-soft);color:var(--accent)}
+.hvd-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600}
+.hvd-info{position:relative;z-index:1;flex:none;display:grid;place-items:center;width:32px;height:32px;margin:0;padding:0;border:0;border-radius:var(--radius);background:transparent;color:var(--text2);cursor:pointer}
+.hvd-info:hover,.hvd-info[aria-expanded="true"]{background:var(--bg3);box-shadow:inset 0 0 0 1px var(--border2);color:var(--text)}
+.hvd-info:focus-visible{outline:2px solid var(--accent2);outline-offset:-2px}
+.hvd-caret{flex:none;color:var(--text2);transition:transform var(--dur) ease-out}
+.hvd-others[aria-expanded="true"] .hvd-caret{transform:rotate(180deg)}
+/* Both layers are fixed and placed by script, so a clipping parent cannot cut them. */
+.hvd-menu{position:fixed;z-index:150;box-sizing:border-box;padding:6px;overflow-y:auto;overscroll-behavior:contain;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-lg);box-shadow:var(--shadow-2)}
+.hvd-menu[hidden]{display:none}
+.hvd-menu ul{margin:0;padding:0;list-style:none}
+.hvd-item{display:flex;align-items:center;gap:6px;min-width:0;margin:0;padding-right:4px;border-radius:var(--radius)}
+.hvd-item:hover{background:var(--bg3)}
+.hvd-item .hvd-main{min-height:44px;padding:0 8px;border-radius:var(--radius)}
+.hvd-item .hvd-main:focus-visible{outline:2px solid var(--accent2);outline-offset:-2px}
+.hvd-item .hvd-tile{width:28px;height:28px;font-size:13px}
+.hvd-pop{position:fixed;z-index:200;box-sizing:border-box;width:min(300px,calc(100vw - 16px));padding:12px 14px;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-lg);box-shadow:var(--shadow-2);color:var(--text);font-size:13px;line-height:1.5;text-align:left}
+.hvd-pop[hidden]{display:none}
+.hvd-pop p{margin:0}
+.hvd-pop-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;overflow-wrap:anywhere}
+.hvd-pop-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;color:var(--text2)}
+.hvd-open{display:inline-flex;align-items:center;min-height:32px;color:var(--accent);font-weight:600}
+.hvd-status{margin:8px 0 0;min-height:1.5em;font-size:12px;color:var(--text2);overflow-wrap:anywhere}
+@container (max-width:560px){
+  .hvd-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hvd-card{flex-direction:column;align-items:flex-start;padding:12px}
+  .hvd-card > .hvd-main,.hvd-card > .hvd-others{flex-direction:column;align-items:flex-start;width:100%}
+  .hvd-card > .hvd-main > .hvd-name,.hvd-card > .hvd-others > .hvd-name{flex:none;width:100%}
+  .hvd-card > .hvd-info{position:absolute;top:4px;right:4px}
+  .hvd-card > .hvd-others > .hvd-caret{position:absolute;top:20px;right:14px}
+}
+@media (pointer:coarse){
+  .hvd-info{width:44px;height:44px}
+  .hvd-open{min-height:44px}
+}
+</style>
+<div class="hvd-wrap">
+  <div class="hvd-row">
+    <div class="hvd-card">
+      <a class="hvd-main" href="#"><span class="hvd-tile hvd-tone-blue" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg></span><span class="hvd-name">Notes</span></a>
+      <button type="button" class="hvd-info" data-info="notes" aria-label="Notes, latest update" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>
+    </div>
+    <div class="hvd-card">
+      <a class="hvd-main" href="#"><span class="hvd-tile hvd-tone-green" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16"/><path d="M8 15v-4M12 15V8M16 15v-6"/></svg></span><span class="hvd-name">Budget</span></a>
+      <button type="button" class="hvd-info" data-info="budget" aria-label="Budget, latest update" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>
+    </div>
+    <div class="hvd-card">
+      <a class="hvd-main" href="#"><span class="hvd-tile hvd-tone-amber" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><span class="hvd-name">Calendar</span></a>
+      <button type="button" class="hvd-info" data-info="calendar" aria-label="Calendar, latest update" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>
+    </div>
+    <div class="hvd-card">
+      <button type="button" class="hvd-others" aria-expanded="false"><span class="hvd-tile hvd-tone-accent" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span><span class="hvd-name">Others</span><svg class="hvd-caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>
+      <div class="hvd-menu" role="group" aria-label="Other apps" hidden>
+        <ul>
+          <li class="hvd-item">
+            <a class="hvd-main" href="#"><span class="hvd-tile hvd-tone-green" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h14v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M3 10h18M9 6V4M15 6V4"/></svg></span><span class="hvd-name">Recipes</span></a>
+            <button type="button" class="hvd-info" data-info="recipes" aria-label="Recipes, latest update" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>
+          </li>
+          <li class="hvd-item">
+            <a class="hvd-main" href="#"><span class="hvd-tile hvd-tone-blue" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-5-2-8-1v13c3-1 6-.5 8 1 2-1.5 5-2 8-1V5c-3-1-6-.5-8 1z"/><path d="M12 6v13"/></svg></span><span class="hvd-name">Reading list for the long winter evenings and everything after them</span></a>
+            <button type="button" class="hvd-info" data-info="reading" aria-label="Reading list, latest update" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>
+          </li>
+          <li class="hvd-item">
+            <a class="hvd-main" href="#"><span class="hvd-tile hvd-tone-amber" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8"/><path d="M12 13c0-4 3-7 8-7 0 5-3 7-8 7z"/><path d="M12 15c0-3-2-6-7-6 0 4 2 6 7 6z"/></svg></span><span class="hvd-name">Garden</span></a>
+            <button type="button" class="hvd-info" data-info="garden" aria-label="Garden, latest update" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>
+          </li>
+          <li class="hvd-item">
+            <a class="hvd-main" href="#"><span class="hvd-tile" aria-hidden="true"></span><span class="hvd-name">Workouts</span></a>
+            <button type="button" class="hvd-info" data-info="workouts" aria-label="Workouts, latest update" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <p class="hvd-status" role="status"></p>
+  <div class="hvd-pop" role="group" hidden></div>
+</div>
+<script>
+(function(){
+  var script = document.currentScript;
+  var wrap = script && script.previousElementSibling;
+  if (!wrap || !wrap.classList.contains('hvd-wrap')){
+    wrap = script && script.parentElement ? script.parentElement.querySelector('.hvd-wrap') : null;
+  }
+  if (!wrap || wrap.getAttribute('data-hvd-ready')) return;
+  wrap.setAttribute('data-hvd-ready', '1');
+
+  // Sample data, keyed by data-info. A key with no entry shows the empty state.
+  var DETAILS = {
+    notes: { text: 'Added a meeting notes template and cleared the inbox.', when: '2 hours ago' },
+    budget: { text: 'Moved the travel savings into their own line, matched last month against the statements, flagged two subscriptions that renewed without notice and drafted the figures for the yearly review, which still needs the insurance premium and the service charge before it can be closed off.', when: 'Yesterday' },
+    recipes: { text: 'Saved a slow cooked bean stew.', when: '3 days ago' },
+    reading: { text: 'Two books finished, one abandoned.', when: 'Last week' },
+    garden: { text: 'Sowed the winter lettuce.', when: 'Last month' }
+  };
+  var HOVER_MS = 250, LEAVE_MS = 150;
+
+  var pop = wrap.querySelector('.hvd-pop');
+  var menu = wrap.querySelector('.hvd-menu');
+  var menuButton = wrap.querySelector('.hvd-others');
+  var menuCard = menuButton.parentElement;
+  var status = wrap.querySelector('.hvd-status');
+  var seq = window.__hvdSeq = (window.__hvdSeq || 0) + 1;
+  pop.id = 'hvd-pop-' + seq;
+  menu.id = 'hvd-menu-' + seq;
+  menuButton.setAttribute('aria-controls', menu.id);
+  var each = function(list, fn){ Array.prototype.forEach.call(list, fn); };
+  each(wrap.querySelectorAll('.hvd-info'), function(button){ button.setAttribute('aria-controls', pop.id); });
+
+  // A tile with no icon, or one whose image will not load, shows the first letter of its name.
+  function letter(tile){
+    var name = tile.parentElement.querySelector('.hvd-name');
+    tile.textContent = name ? name.textContent.trim().charAt(0).toUpperCase() : '?';
+  }
+  each(wrap.querySelectorAll('.hvd-main .hvd-tile'), function(tile){
+    var img = tile.querySelector('img');
+    if (!tile.firstElementChild || (img && img.complete && !img.naturalWidth)) letter(tile);
+  });
+  // An image error does not bubble, so it is caught on the way down.
+  wrap.addEventListener('error', function(event){
+    var tile = event.target.tagName === 'IMG' ? event.target.closest('.hvd-tile') : null;
+    if (tile) letter(tile);
+  }, true);
+
+  var anchor = null, anchorAt = null, pinned = false;
+  var openTimer = 0, closeTimer = 0, watcher = null, quiet = false;
+  // two timers: closing one popover must not cancel the hover that is about to open the next
+  function cancelOpen(){ clearTimeout(openTimer); openTimer = 0; }
+  function cancelClose(){ clearTimeout(closeTimer); closeTimer = 0; }
+  function inPair(node){ return !!node && !!anchor && (pop.contains(node) || anchor.contains(node)); }
+  // focus moved by this code must not open a popover of its own
+  function focusQuietly(node){
+    if (!node) return;
+    quiet = true;
+    try { node.focus({ preventScroll: true }); } finally { quiet = false; }
+  }
+  function clamp(value, low, high){ return Math.max(low, Math.min(value, high)); }
+  function view(){ return { width: document.documentElement.clientWidth, height: window.innerHeight }; }
+
+  // Listeners live only while something is open.
+  function sync(){
+    var open = !!anchor || !menu.hidden;
+    if (open === !!watcher) return;
+    var method = open ? 'addEventListener' : 'removeEventListener';
+    document[method]('pointerdown', onPress, true);
+    document[method]('keydown', onKey, true);
+    window[method]('scroll', onScroll, true);
+    window[method]('resize', onResize);
+    if (open){
+      watcher = new MutationObserver(function(){ if (!wrap.isConnected) destroy(); });
+      watcher.observe(document.documentElement, { childList: true, subtree: true });
+    } else {
+      watcher.disconnect();
+      watcher = null;
+    }
+  }
+  // Below the button, above it when below does not fit, and always inside the window.
+  function placePop(){
+    pop.style.left = '0px';
+    pop.style.top = '0px';
+    var origin = pop.getBoundingClientRect(); // wherever 0,0 puts it, a transformed parent included
+    var at = anchor.getBoundingClientRect();
+    var box = view();
+    var left = clamp(at.right - origin.width, 8, box.width - 8 - origin.width);
+    var top = at.bottom + 6;
+    if (top + origin.height > box.height - 8 && at.top - 6 - origin.height >= 8) top = at.top - 6 - origin.height;
+    top = clamp(top, 8, box.height - 8 - origin.height);
+    pop.style.left = (left - origin.left) + 'px';
+    pop.style.top = (top - origin.top) + 'px';
+    anchorAt = at;
+  }
+  // Built with textContent only, so detail text is never read as markup.
+  function fill(key){
+    pop.textContent = '';
+    var data = Object.prototype.hasOwnProperty.call(DETAILS, key) ? DETAILS[key] : null;
+    var text = document.createElement('p');
+    text.className = 'hvd-pop-text';
+    text.textContent = data ? data.text : 'No updates yet';
+    pop.appendChild(text);
+    if (!data) return;
+    var meta = document.createElement('p');
+    meta.className = 'hvd-pop-meta';
+    var when = document.createElement('span');
+    when.textContent = data.when;
+    var link = document.createElement('a');
+    link.className = 'hvd-open';
+    link.href = '#';
+    link.textContent = 'Open';
+    meta.appendChild(when);
+    meta.appendChild(link);
+    pop.appendChild(meta);
+  }
+  function openPop(button, keepOpen){
+    cancelOpen();
+    cancelClose();
+    if (anchor && anchor !== button) anchor.setAttribute('aria-expanded', 'false');
+    anchor = button;
+    pinned = !!keepOpen;
+    fill(button.getAttribute('data-info'));
+    pop.setAttribute('aria-label', button.getAttribute('aria-label'));
+    button.after(pop); // Tab goes from the button into the popover
+    pop.hidden = false;
+    button.setAttribute('aria-expanded', 'true');
+    placePop();
+    sync();
+  }
+  function closePop(refocus){
+    cancelClose();
+    if (!anchor) return;
+    var button = anchor;
+    var hadFocus = pop.contains(document.activeElement);
+    anchor = null;
+    pinned = false;
+    button.setAttribute('aria-expanded', 'false');
+    pop.hidden = true;
+    pop.textContent = '';
+    if (refocus && hadFocus) focusQuietly(button);
+    sync();
+  }
+  // Under the card, or above it when there is little room below, and it scrolls inside itself.
+  function placeMenu(){
+    menu.style.cssText = 'left:0;top:0';
+    var box = view();
+    var card = menuCard.getBoundingClientRect();
+    var width = Math.min(Math.max(card.width, 300), box.width - 16);
+    menu.style.width = width + 'px';
+    var natural = menu.scrollHeight + 2;
+    var below = box.height - card.bottom - 16, above = card.top - 16;
+    var up = below < Math.min(natural, 260) && above > below;
+    var room = Math.max(120, up ? above : below);
+    menu.style.maxHeight = room + 'px';
+    var origin = menu.getBoundingClientRect();
+    var height = Math.min(natural, room);
+    var top = up ? card.top - 8 - height : card.bottom + 8;
+    menu.style.left = (clamp(card.right - width, 8, box.width - 8 - width) - origin.left) + 'px';
+    menu.style.top = (top - origin.top) + 'px';
+  }
+  function menuRows(){ return Array.prototype.slice.call(menu.querySelectorAll('.hvd-item')); }
+  function openMenu(focusAt){
+    closePop(false);
+    menu.hidden = false;
+    menuButton.setAttribute('aria-expanded', 'true');
+    placeMenu();
+    sync();
+    if (!focusAt) return;
+    var list = menuRows();
+    var row = list[focusAt === 'last' ? list.length - 1 : 0];
+    if (row) row.querySelector('.hvd-main').focus();
+  }
+  function closeMenu(refocus){
+    if (menu.hidden) return;
+    var hadFocus = menu.contains(document.activeElement);
+    if (anchor && menu.contains(anchor)) closePop(false);
+    menu.hidden = true;
+    menuButton.setAttribute('aria-expanded', 'false');
+    if (refocus || hadFocus) focusQuietly(menuButton);
+    sync();
+  }
+  function destroy(){
+    cancelOpen();
+    closePop(false);
+    menu.hidden = true;
+    menuButton.setAttribute('aria-expanded', 'false');
+    sync();
+  }
+
+  function onPress(event){
+    if (!wrap.isConnected){ destroy(); return; }
+    cancelOpen();
+    if (anchor && !inPair(event.target)) closePop(false);
+    if (!menu.hidden && !menuCard.contains(event.target)) closeMenu(false);
+  }
+  function onKey(event){
+    if (!wrap.isConnected){ destroy(); return; }
+    if (event.key !== 'Escape' || event.isComposing) return;
+    cancelOpen();
+    event.preventDefault();
+    event.stopPropagation();
+    if (anchor) closePop(true); else closeMenu(true); // innermost first
+  }
+  // Only a scroll that moves the button closes its popover. The dropdown moves with its card.
+  function onScroll(event){
+    if (!wrap.isConnected){ destroy(); return; }
+    if (pop.contains(event.target)) return;
+    if (anchor){
+      var now = anchor.getBoundingClientRect();
+      if (Math.abs(now.top - anchorAt.top) > 2 || Math.abs(now.left - anchorAt.left) > 2) closePop(false);
+    }
+    if (menu.hidden || menu.contains(event.target)) return;
+    var card = menuCard.getBoundingClientRect();
+    if (card.bottom <= 0 || card.top >= view().height) closeMenu(false);
+    else placeMenu();
+  }
+  function onResize(){
+    if (!wrap.isConnected){ destroy(); return; }
+    closePop(false);
+    if (!menu.hidden) placeMenu();
+  }
+
+  wrap.addEventListener('pointerover', function(event){
+    if (event.pointerType === 'touch') return;
+    if (inPair(event.target)) cancelClose();
+    var button = event.target.closest('.hvd-info');
+    if (!button || button.contains(event.relatedTarget) || button === anchor) return;
+    cancelOpen();
+    openTimer = setTimeout(function(){ if (button.isConnected) openPop(button, false); }, HOVER_MS);
+  });
+  wrap.addEventListener('pointerout', function(event){
+    if (event.pointerType === 'touch') return;
+    var button = event.target.closest('.hvd-info');
+    if (button && !button.contains(event.relatedTarget)) cancelOpen();
+    if (!inPair(event.target) || inPair(event.relatedTarget)) return;
+    cancelClose();
+    closeTimer = setTimeout(function(){
+      var focused = document.activeElement;
+      if (inPair(focused) && focused.matches(':focus-visible')) return; // the keyboard is still on it
+      closePop(true);
+    }, LEAVE_MS);
+  });
+  wrap.addEventListener('focusin', function(event){
+    var button = event.target.closest('.hvd-info');
+    if (!quiet && button && button !== anchor && button.matches(':focus-visible')) openPop(button, false);
+  });
+  wrap.addEventListener('focusout', function(event){
+    var next = event.relatedTarget;
+    if (!next) return; // a press on plain text
+    if (inPair(event.target) && !inPair(next)) closePop(false);
+    if (!menu.hidden && menuCard.contains(event.target) && !menuCard.contains(next)) closeMenu(false);
+  });
+  wrap.addEventListener('click', function(event){
+    var button = event.target.closest('.hvd-info');
+    if (button){
+      // a click keeps open what hover or focus showed, a second click shuts it
+      if (anchor === button && pinned) closePop(false);
+      else openPop(button, true);
+      return;
+    }
+    if (event.target.closest('.hvd-others')){
+      if (menu.hidden) openMenu(event.detail === 0 ? 'first' : null);
+      else closeMenu(false);
+      return;
+    }
+    var link = event.target.closest('a.hvd-main, a.hvd-open');
+    if (!link) return;
+    event.preventDefault(); // demo links go nowhere, remove this block when they are real
+    var name = link.classList.contains('hvd-open') && anchor
+      ? anchor.getAttribute('aria-label').split(',')[0]
+      : link.querySelector('.hvd-name').textContent;
+    status.textContent = 'Opened ' + name + ' (demo).';
+    closePop(true);
+    closeMenu(menu.contains(link));
+  });
+  wrap.addEventListener('keydown', function(event){
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.target === menuButton && (event.key === 'ArrowDown' || event.key === 'ArrowUp')){
+      event.preventDefault();
+      openMenu(event.key === 'ArrowDown' ? 'first' : 'last');
+      return;
+    }
+    var row = menu.contains(event.target) && !pop.contains(event.target) ? event.target.closest('.hvd-item') : null;
+    if (!row) return;
+    var list = menuRows();
+    var index = list.indexOf(row);
+    var to = { ArrowDown: (index + 1) % list.length, ArrowUp: (index - 1 + list.length) % list.length, Home: 0, End: list.length - 1 }[event.key];
+    var next = to === undefined ? null : list[to].querySelector('.hvd-main');
+    if (event.key === 'ArrowRight') next = row.querySelector('.hvd-info');
+    if (event.key === 'ArrowLeft') next = row.querySelector('.hvd-main');
+    if (!next) return;
+    event.preventDefault();
+    closePop(false);
+    next.focus();
+  });
 })();
 </script>
 </template>
